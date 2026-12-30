@@ -124,7 +124,7 @@ public static class NotesTest
 
     private static string Letters(string s) => new([.. s.Normalize(System.Text.NormalizationForm.FormC).Where(c => char.IsLetterOrDigit(c) || c is >= '\u0900' and <= '\u0963').Where(c => c != '\u093c')]);
 
-    private static float[] Read(string path)
+    public static float[] Read(string path)
     {
         byte[] b = File.ReadAllBytes(path);
         int i = 12, format = 1, rate = 16000;

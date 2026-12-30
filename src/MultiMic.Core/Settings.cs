@@ -49,6 +49,8 @@ public sealed record Settings
     /// <summary>A quiet tick when the mic is muted or unmuted.</summary>
     public bool MuteSound { get; init; } = true;
     public bool MicMessages { get; init; } = true;
+    /// <summary>Takes the sound of the PC's speakers out of the microphones.</summary>
+    public bool EchoOff { get; init; } = true;
     /// <summary>"3840x2160"; empty lets the meeting app choose.</summary>
     public string CameraSize { get; init; } = "";
     /// <summary>Pictures a second; 0 lets the meeting app choose.</summary>
@@ -210,6 +212,9 @@ public sealed record EngineState
     public bool VirtualMic { get; init; }
     public bool MuteSound { get; init; }
     public bool MicMessages { get; init; }
+    public bool EchoOff { get; init; }
+    /// <summary>The mic in use hears the speakers right now.</summary>
+    public bool HearsSpeakers { get; init; }
     public string CameraSize { get; init; } = "";
     public int CameraRate { get; init; }
     public LookChoice Look { get; init; }
@@ -237,7 +242,7 @@ public sealed record Command(string Name, string? Value = null)
         VoiceOnly = "voiceOnly", VoiceRegister = "voiceRegister", VoiceFile = "voiceFile", Translate = "translate", Confident = "confident", TakeNotes = "takeNotes", MeetingNotes = "meetingNotes", CollectVoice = "collectVoice", VoiceCancel = "voiceCancel", VoiceDelete = "voiceDelete", VoiceWatch = "voiceWatch",
         Apps = "apps", MuteApp = "muteApp", UnmuteApp = "unmuteApp", KeepMic = "keepMic", MuteAllApps = "muteAllApps",
         Bluetooth = "bluetooth", EvenLevel = "evenLevel", Sidetone = "sidetone", SidetoneVolume = "sidetoneVolume", Quit = "quit",
-        Look = "look", CameraPicture = "cameraPicture", GetPart = "getPart", StopPart = "stopPart", MicMessages = "micMessages", FluentHindi = "fluentHindi", CleanSamples = "cleanSamples", SampleLimit = "sampleLimit", Said = "said", Correct = "correct", ForgetLearned = "forgetLearned", Names = "names", CameraHotkey = "cameraHotkey", Camera = "camera", CameraRecheck = "cameraRecheck", MuteSound = "muteSound", IgnoreMic = "ignoreMic", UseMic = "useMic", WatchMics = "watchMics", ProfileSave = "profileSave", ProfileDelete = "profileDelete";
+        Look = "look", EchoOff = "echoOff", CameraPicture = "cameraPicture", GetPart = "getPart", StopPart = "stopPart", MicMessages = "micMessages", FluentHindi = "fluentHindi", CleanSamples = "cleanSamples", SampleLimit = "sampleLimit", Said = "said", Correct = "correct", ForgetLearned = "forgetLearned", Names = "names", CameraHotkey = "cameraHotkey", Camera = "camera", CameraRecheck = "cameraRecheck", MuteSound = "muteSound", IgnoreMic = "ignoreMic", UseMic = "useMic", WatchMics = "watchMics", ProfileSave = "profileSave", ProfileDelete = "profileDelete";
 }
 
 public static class Wire

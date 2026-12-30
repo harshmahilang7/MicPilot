@@ -34,6 +34,13 @@ public partial class MainWindow
     private Border Noise() => Pick("Noise cancellation", ["Off", "Low", "Medium", "High"],
         i => { if (i == 0) Send(Command.NoiseOn, "False"); else Send(Command.NoiseStrength, ((NoiseLevel)i).ToString()); }, s => s.NoiseOn ? (int)s.NoiseStrength : 0);
 
+    private Grid Echo()
+    {
+        Grid row = Row("Echo cancellation", " ", Toggle("Echo cancellation", Command.EchoOff, s => s.EchoOff));
+        _sync.Add(s => row.About().Text = s.EchoOff && s.HearsSpeakers ? "Your mic hears the speakers; it is being taken out" : "What your speakers play does not go back to the others");
+        return row;
+    }
+
     private ToggleButton OnlyMe()
     {
         ToggleButton b = Switch("Only my voice", on => { if (_state?.VoiceRegistered == true) Send(Command.VoiceOnly, on.ToString()); else Open("voice"); });
@@ -73,7 +80,7 @@ public partial class MainWindow
             camera.About().Text = s.CameraOff ? "MicPilot Camera shows black" : "MicPilot Camera shows you";
             meeting.About().Text = s.MeetingNotes ? "Writing down what everyone says" : s.NotesBusy ? "Writing the summary" : "Everyone's words, a summary and the tasks";
         });
-        yield return Group("Your sound", Row("Noise cancellation", "Fans, keys and street noise", Noise()), only, translate);
+        yield return Group("Your sound", Row("Noise cancellation", "Fans, keys and street noise", Noise()), Echo(), only, translate);
         yield return Group("Your call", camera, meeting, Row("Hear my voice", "In your headphones, as the others hear you", Toggle("Hear my voice", Command.Sidetone, s => s.Sidetone)));
     }
 

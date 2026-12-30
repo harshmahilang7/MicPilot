@@ -1,5 +1,4 @@
 using System.Drawing.Drawing2D;
-using System.Drawing.Text;
 using System.Runtime.InteropServices;
 
 namespace MultiMic.App;
@@ -40,29 +39,25 @@ public sealed class TrayMenu : ContextMenuStrip
 public sealed partial class MenuLook : ToolStripRenderer, IDisposable
 {
     private const int Width = 316, RowHeight = 36, HeadHeight = 58;
-    private readonly Font _text, _strong, _small, _icons;
+    // Sharp text needs the exact size in pixels of the screen; scaled afterwards it becomes a blur.
+    private readonly Dictionary<(string, float), Font> _fonts = [];
+    private Font Sized(string family, float pixels) => _fonts.TryGetValue((family, pixels), out Font? f) ? f : _fonts[(family, pixels)] = new Font(family, pixels, GraphicsUnit.Pixel);
+    private static readonly (string, float) Plain = ("Segoe UI", 14), Strong = ("Segoe UI Semibold", 15), Small = ("Segoe UI", 12.5f), Icons = ("Segoe Fluent Icons", 16);
+    private Color _behind;
+    private float _scale = 1;
 
     public static bool Light { get; set; }
     private static Color Back => Light ? Color.FromArgb(252, 252, 253) : Color.FromArgb(27, 30, 36);
     private static Color Hover => Light ? Color.FromArgb(236, 239, 243) : Color.FromArgb(42, 47, 57);
-    private static Color Text => Light ? Color.FromArgb(23, 26, 32) : Color.FromArgb(237, 239, 243);
-    private static Color Soft => Light ? Color.FromArgb(89, 98, 111) : Color.FromArgb(150, 159, 175);
+    private static Color Text => Light ? Color.FromArgb(23, 26, 32) : Color.FromArgb(245, 246, 249);
+    private static Color Soft => Light ? Color.FromArgb(89, 98, 111) : Color.FromArgb(182, 190, 204);
     private static Color Rule => Light ? Color.FromArgb(226, 229, 234) : Color.FromArgb(46, 51, 61);
     private static Color Off => Light ? Color.FromArgb(176, 183, 194) : Color.FromArgb(74, 82, 97);
     public static Color Live => Light ? Color.FromArgb(16, 128, 63) : Color.FromArgb(61, 220, 132);
     public static Color Muted => Light ? Color.FromArgb(196, 43, 28) : Color.FromArgb(255, 107, 107);
     public static Color Wait => Light ? Color.FromArgb(176, 112, 0) : Color.FromArgb(255, 200, 61);
 
-    public MenuLook()
-    {
-        // In pixels, because the rows are measured in them too.
-        _text = new Font("Segoe UI", 13.5f, GraphicsUnit.Pixel);
-        _strong = new Font("Segoe UI Semibold", 15, GraphicsUnit.Pixel);
-        _small = new Font("Segoe UI", 12, GraphicsUnit.Pixel);
-        _icons = new Font("Segoe Fluent Icons", 16, GraphicsUnit.Pixel);
-    }
-
-    public void Dispose() { _text.Dispose(); _strong.Dispose(); _small.Dispose(); _icons.Dispose(); }
+    public void Dispose() { foreach (Font f in _fonts.Values) f.Dispose(); _fonts.Clear(); }
 
     public void Dress(ToolStripDropDownMenu menu)
     {
@@ -118,14 +113,15 @@ public sealed partial class MenuLook : ToolStripRenderer, IDisposable
         GraphicsState before = g.Save();
         g.ScaleTransform(k, k);
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+        (_behind, _scale) = (Back, k);
         if (item.Enabled && (item.Selected || item.DropDown.Visible && item.HasDropDownItems))
         {
             using GraphicsPath pill = Round(6, 1, width - 12, height - 2, 7);
             using var hover = new SolidBrush(Hover);
             g.FillPath(hover, pill);
+            _behind = Hover;
         }
-        Color ink = item.Enabled ? Text : Color.FromArgb(120, Soft), quiet = item.Enabled ? Soft : Color.FromArgb(110, Soft);
+        Color faint = Light ? Color.FromArgb(150, 157, 168) : Color.FromArgb(112, 120, 135), ink = item.Enabled ? Text : faint, quiet = item.Enabled ? Soft : faint;
         float right = width - 18, left = row.Glyph == "" && row.Kind != RowKind.Head ? 18 : 50;
         switch (row.Kind)
         {
@@ -136,8 +132,8 @@ public sealed partial class MenuLook : ToolStripRenderer, IDisposable
                 g.ScaleTransform(1.25f, 1.25f);
                 Logo.Draw(g, row.Mark);
                 g.Restore(at);
-                Write(g, item.Text!, _strong, ink, 60, middle - 10, right - 24);
-                Write(g, row.Note, _small, quiet, 60, middle + 10, right - 24);
+                Write(g, item.Text!, Strong, ink, 60, middle - 10, right - 24);
+                Write(g, row.Note, Small, quiet, 60, middle + 10, right - 24);
                 Glyph(g, "\uE76C", quiet, right - 6, middle, .7f);
                 break;
             case RowKind.Switch:
@@ -161,30 +157,29 @@ public sealed partial class MenuLook : ToolStripRenderer, IDisposable
             string note = item.ShortcutKeyDisplayString is { Length: > 0 } key ? key : row.Note;
             if (note != "")
             {
-                float wide = Math.Min(g.MeasureString(note, _small).Width, 130);
-                Write(g, note, _small, quiet, right - wide, middle, right + 2);
+                float wide = Math.Min(TextRenderer.MeasureText(note, Sized(Small.Item1, Small.Item2 * k), Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width / k + 1, 130);
+                Write(g, note, Small, quiet, right - wide, middle, right + 2);
                 right -= wide + 8;
             }
-            Write(g, item.Text!, _text, ink, left, middle, right);
+            Write(g, item.Text!, Plain, ink, left, middle, right);
         }
         g.Restore(before);
     }
 
-    private static void Write(Graphics g, string text, Font font, Color color, float x, float middle, float end)
-    {
-        using var brush = new SolidBrush(color);
-        using var how = new StringFormat(StringFormatFlags.NoWrap) { Trimming = StringTrimming.EllipsisCharacter, LineAlignment = StringAlignment.Center };
-        g.DrawString(text, font, brush, new RectangleF(x, middle - 13, Math.Max(1, end - x), 26), how);
-    }
+    private void Write(Graphics g, string text, (string Family, float Size) font, Color color, float x, float middle, float end) =>
+        Draw(g, text, font, color, new RectangleF(x, middle - 13, Math.Max(1, end - x), 26), TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
 
-    private void Glyph(Graphics g, string glyph, Color color, float x, float y, float size)
+    private void Glyph(Graphics g, string glyph, Color color, float x, float y, float size) =>
+        Draw(g, glyph, (Icons.Item1, Icons.Item2 * size), color, new RectangleF(x - 16, y - 16, 32, 32), TextFormatFlags.HorizontalCenter);
+
+    /// <summary>With the text of Windows itself (ClearType), which stays sharp also when bright on dark.</summary>
+    private void Draw(Graphics g, string text, (string Family, float Size) font, Color color, RectangleF at, TextFormatFlags how)
     {
-        using var brush = new SolidBrush(color);
-        using var how = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
         GraphicsState before = g.Save();
-        g.TranslateTransform(x, y + 1);
-        g.ScaleTransform(size, size);
-        g.DrawString(glyph, _icons, brush, 0, 0, how);
+        g.ScaleTransform(1 / _scale, 1 / _scale); // only the place of the row is left
+        var place = Rectangle.Round(new RectangleF(at.X * _scale, at.Y * _scale, at.Width * _scale, at.Height * _scale));
+        TextRenderer.DrawText(g, text, Sized(font.Family, font.Size * _scale), place, color, _behind,
+            how | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.PreserveGraphicsTranslateTransform);
         g.Restore(before);
     }
 

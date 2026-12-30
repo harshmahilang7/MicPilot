@@ -3,7 +3,7 @@
     <ApplicationIcon>..\..\assets\micpilot.ico</ApplicationIcon>
     <AssemblyTitle>MicPilot</AssemblyTitle>
     <Product>MicPilot</Product>
-    <Version>0.9.1</Version>
+    <Version>0.9.5</Version>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>

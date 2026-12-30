@@ -16,6 +16,10 @@ public sealed class MicCapture : IMicSource, IDisposable
     private readonly MicAnalyzer _analyzer;
     private readonly float[] _frame = new float[AudioFormat.FrameSamples];
     private readonly Lock _gate = new();
+    private readonly EchoCanceller _echo = new();
+    private readonly float[] _reference = new float[AudioFormat.FrameSamples];
+    private PlayedSound? _heardIn;
+    private PlayedSound.Reader? _played;
     private static readonly FrameStats Silent = new(MicAnalyzer.SilenceDb, MicAnalyzer.SilenceDb, false, false);
     private FrameStats _stats = Silent;
     private int _filled;
@@ -30,6 +34,7 @@ public sealed class MicCapture : IMicSource, IDisposable
         Id = id;
         Name = name;
         _analyzer = new MicAnalyzer(_detector);
+        Speakers.Recall(name, _echo);
         try
         {
             _capture = new WasapiCapture(device, useEventSync: true, audioBufferMillisecondsLength: 20)
@@ -110,6 +115,9 @@ public sealed class MicCapture : IMicSource, IDisposable
         _paused = false;
     }
     public Exception? StopReason { get; private set; }
+    public (double Seconds, double Db, int Found) EchoReport() => _echo.Report();
+    /// <summary>It hears the speakers of this PC, which are taken out.</summary>
+    public bool HearsSpeakers => Speakers.Sound is not null && _echo.Hears;
     public long Frames => Interlocked.Read(ref _frames);
     public FrameStats Stats { get { lock (_gate) return _stats; } }
 
@@ -129,7 +137,15 @@ public sealed class MicCapture : IMicSource, IDisposable
             _filled += n;
             if (_filled < _frame.Length) continue;
             _filled = 0;
+            // First of all, so that the speakers neither count as a voice nor decide the mic.
+            if (Speakers.Sound is { } played)
+            {
+                if (_heardIn != played) (_heardIn, _played) = (played, new PlayedSound.Reader(played));
+                _played!.Read(_reference, Speakers.Now);
+                _echo.Process(_frame, _reference);
+            }
             FrameStats stats = _analyzer.Process(_frame);
+            if (Speakers.Sound is not null && _echo.OnlySpeakers) stats = stats with { IsVoice = false, NoiseFloorDb = Math.Max(stats.NoiseFloorDb, stats.RmsDb) };
             lock (_gate) _stats = stats;
             Buffer.Write(_frame);
             Interlocked.Increment(ref _frames);
@@ -142,6 +158,7 @@ public sealed class MicCapture : IMicSource, IDisposable
         _disposed = true;
         // Joins the capture thread, so the detector is no longer in use afterwards.
         try { _capture.Dispose(); } catch (Exception ex) { Log.Write($"Closing {Name}: {ex.Message}"); }
+        Speakers.Remember(Name, _echo);
         _detector.Dispose();
         _device.Dispose();
     }

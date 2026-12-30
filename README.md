@@ -10,14 +10,14 @@ Everything runs on your PC. No account, no cloud, no recording leaves the comput
 
 ## Install
 
-**[Download MicPilot-Setup.exe](https://github.com/harshmahilang7/MicPilot/releases/download/v0.9.1/MicPilot-Setup.exe)** (127 MB, Windows 11, 64-bit)
+**[Download MicPilot-Setup.exe](https://github.com/harshmahilang7/MicPilot/releases/download/v0.9.5/MicPilot-Setup.exe)** (127 MB, Windows 11, 64-bit)
 
 1. Run it. It is not signed yet, so Windows may say "Windows protected your PC": choose **More info**, then **Run anyway**.
 2. Tick the AI parts you want, or none. They can be downloaded later in the window under **AI models**.
 3. In Discord, Zoom, Meet or Teams choose **MicPilot** as the microphone and **MicPilot Camera** as the camera.
 
 The setup brings the driver of the microphone ([usbip-win2](https://github.com/vadimgrn/usbip-win2)) and, if it is missing, Microsoft's .NET 10.
-This is a first test version, 0.9.1. SHA-256: `1f051aba398d2377a5cfc3f9cb36bed29c63be86cdcc1b9f059c7ce8d67d1463`
+This is a first test version, 0.9.5. SHA-256: `4e6764eeedf37623aba0e4b2ee4c398f9d3a111d7280731b04b5396b6424bb54`
 
 ## What it does
 
@@ -26,6 +26,7 @@ This is a first test version, 0.9.1. SHA-256: `1f051aba398d2377a5cfc3f9cb36bed29
 | **Best mic by itself** | Headset, Bluetooth, USB and laptop mics are all watched. Apps see a single mic, "MicPilot", and never notice a change. |
 | **Mute everywhere** | One click or shortcut mutes every app, also those that use a mic directly (their mic is muted in Windows meanwhile). Toggle or push-to-talk with one and the same key. |
 | **Noise cancellation** | Three strengths. |
+| **Echo cancellation** | With speakers instead of headphones, what they play is taken out of your mic, so nobody hears themselves. |
 | **Only my voice** | Other people in the room are left out, after you registered your voice once. |
 | **Speak Hindi, be heard in English** | Your own voice, translated on this PC. "Confident" also removes hesitation, in English too. |
 | **Speak fluent Hindi** | Halting Hindi comes out fluent. |

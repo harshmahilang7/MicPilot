@@ -14,6 +14,7 @@ public sealed class EngineService : IDisposable
     private volatile string? _spoilsMusic;
     private readonly AiDownloader _ai;
     private readonly OwnMic _ownMic = new();
+    private readonly Speakers _speakers = new();
     private bool _wasOpen, _ownStarted;
     private readonly long _startedAt = Environment.TickCount64;
     private long _ownMutedSince;
@@ -65,6 +66,7 @@ public sealed class EngineService : IDisposable
         Log.Write("Engine started");
         _settings = _saved = Settings.Load(settingsPath);
         _cameraFeeder = new CameraFeeder(_settings.CameraOff);
+        Speakers.Folder = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(settingsPath))!, "rooms");
         _cameraOff = _settings.CameraOff || CameraSwitch.IsOff;
         if (_settings.CameraOff) ThreadPool.QueueUserWorkItem(_ => _camera.Set(true)); // Windows turns devices on again when the PC starts
         _ai = new AiDownloader(() => TranslateFolder, PartsChanged);
@@ -287,7 +289,7 @@ public sealed class EngineService : IDisposable
     private void StateLoop()
     {
         string sent = "";
-        long recordedAt = -5000, cameraAt = 0, restAt = Environment.TickCount64 + 12_000;
+        long echoAt = 0, recordedAt = -5000, cameraAt = 0, restAt = Environment.TickCount64 + 12_000;
         while (!_quit.Wait(50))
         {
             try
@@ -303,6 +305,13 @@ public sealed class EngineService : IDisposable
                 if (Environment.TickCount64 - recordedAt < 5000) _mics.Needed = true;
                 else if (!_virtualMic.Streaming && _mics.Needed) { _mics.Needed = false; restAt = Environment.TickCount64 + 3000; }
                 if (restAt != 0 && Environment.TickCount64 > restAt) { restAt = 0; if (!_mics.Needed) WindowsSession.GiveBackMemory(); } // apps close and reopen mics
+                _speakers.Set(_settings.EchoOff && _mics.Needed);
+                if (Environment.TickCount64 - echoAt > 20_000)
+                {
+                    echoAt = Environment.TickCount64;
+                    foreach (MicCapture m in _mics.Mics)
+                        if (m.EchoReport() is { Seconds: > 1 } heard) Log.Write($"Echo: {m.Name} heard the speakers alone for {heard.Seconds:F0} s, {heard.Db:F0} dB taken out, found again {heard.Found} times");
+                }
                 lock (_hotkeys) _hotkeys.ReleaseStale(RawInput.IsDown);
                 // Only beside the translation, which it improves: alone it would cost more memory than all the rest.
                 _voice.Collecting = _settings.CollectVoice && _translate.On && !_pipeline.Mute.Muted && !_samples.Full; // muted means nothing is recorded
@@ -459,6 +468,8 @@ public sealed class EngineService : IDisposable
         VirtualMic = _virtualMic.Connected,
         MuteSound = _settings.MuteSound,
         MicMessages = _settings.MicMessages,
+        EchoOff = _settings.EchoOff,
+        HearsSpeakers = _mics.Mics.FirstOrDefault(m => m.Id == _pipeline.Selector.ActiveId)?.HearsSpeakers == true,
         CameraSize = _settings.CameraSize,
         CameraRate = _settings.CameraRate,
         Look = _settings.Look,
@@ -628,6 +639,9 @@ public sealed class EngineService : IDisposable
                 Change(s => s with { CameraSize = picture.Width == 0 ? "" : $"{picture.Width}x{picture.Height}", CameraRate = picture.Rate });
                 CameraMode.Choose(picture);
                 break;
+            case Command.EchoOff when bool.TryParse(command.Value, out bool echo):
+                Change(s => s with { EchoOff = echo });
+                break;
             case Command.MuteSound when bool.TryParse(command.Value, out bool tick):
                 Change(s => s with { MuteSound = tick });
                 break;
@@ -705,6 +719,7 @@ public sealed class EngineService : IDisposable
         _translate.Dispose();
         _ai.Dispose();
         _ownMic.Dispose();
+        _speakers.Dispose();
         _notes.Dispose();
         _virtualMic.Dispose();
         _input.Dispose();

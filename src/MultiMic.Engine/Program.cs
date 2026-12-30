@@ -34,6 +34,14 @@ if (args is ["--test-voice-file", var recordingPath])
 if (args is ["--test-listening", var listenTools, var listenClips]) return NotesTest.Listen(listenTools, listenClips);
 if (args is ["--test-parts", var partFolder, var partName]) return NotesTest.Parts(partFolder, partName);
 if (args is ["--test-own-mute"]) return NotesTest.OwnMute();
+if (args is ["--test-leak", var leakFor]) return LeakTest.Run(int.Parse(leakFor));
+if (args is ["--test-echo", var echoClips]) return EchoTest.Run(echoClips);
+if (args is ["--play-on", var playDevice, var playClip]) return EchoTest.Play(playDevice, playClip);
+if (args is ["--test-echo-live", var liveMic, var liveFor]) return EchoTest.Live(liveMic, int.Parse(liveFor));
+if (args is ["--test-echo-path", var pathDevice, var pathFor]) return EchoTest.Route(pathDevice, int.Parse(pathFor));
+if (args is ["--test-echo-trouble", var troubleClips]) return EchoTest.Trouble(troubleClips);
+if (args is ["--test-echo-trouble", var shownClips, "show"]) return EchoTest.Trouble(shownClips, true);
+if (args is ["--test-echo-endless", var endlessClips]) return EchoTest.Endless(endlessClips);
 if (args is ["--test-meeting", var meetTools, var meetOut, var meetClips, .. var meetWho]) return NotesTest.Meeting(meetTools, meetOut, meetClips, meetWho);
 if (args is ["--test-notes", var noteModels, var noteFolder, .. var said]) return TranslateTest.Notes(noteModels, noteFolder, said);
 if (args is ["--test-translate", var toolFolder, var speaker, var saveAs, .. var sentences]) return TranslateTest.Run(toolFolder, speaker, saveAs, sentences);
