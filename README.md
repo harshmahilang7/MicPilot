@@ -1,0 +1,122 @@
+# MicPilot
+
+<img src="assets/screens/window.png" alt="The MicPilot window" width="66%"> <img src="assets/screens/menu.png" alt="The menu of the tray icon" width="30%">
+
+One microphone and one camera for every call on Windows 11. MicPilot listens to all your microphones and
+sends only the best one, and does the rest of a call around it: noise cancellation, mute for every app,
+translation in your own voice, notes, and a camera switch that does not throw you out of the meeting.
+
+Everything runs on your PC. No account, no cloud, no recording leaves the computer.
+
+> **Status:** in development. The installer and the source code will follow here.
+
+## What it does
+
+| Feature | What you get |
+|---|---|
+| **Best mic by itself** | Headset, Bluetooth, USB and laptop mics are all watched. Apps see a single mic, "MicPilot", and never notice a change. |
+| **Mute everywhere** | One click or shortcut mutes every app, also those that use a mic directly (their mic is muted in Windows meanwhile). Toggle or push-to-talk with one and the same key. |
+| **Noise cancellation** | Three strengths. |
+| **Only my voice** | Other people in the room are left out, after you registered your voice once. |
+| **Speak Hindi, be heard in English** | Your own voice, translated on this PC. "Confident" also removes hesitation, in English too. |
+| **Speak fluent Hindi** | Halting Hindi comes out fluent. |
+| **Learns how you speak** | Practise sentences, correct mistakes; names are picked up by themselves. |
+| **Notes** | What you say, or a whole meeting with summary and tasks, as text files. The others are told apart by their voices (Person 1, Person 2); you can put in their names. |
+| **MicPilot Camera** | "Camera off" shows black in the meeting, "on" brings you back without joining again. |
+| **Settings per app** | For example translation in Discord only. |
+
+## How much it needs
+
+| What is on | RAM | Graphics memory |
+|---|---|---|
+| **Basic:** best mic, mute, noise cancellation, no app uses the mic | **30 MB** | – |
+| **Basic,** during a call | **50 to 60 MB** | – |
+| Basic + only my voice | about 220 MB | – |
+| Basic + MicPilot Camera | about 80 MB | – |
+| Basic + translation to English | about 4.9 GB | 7.7 GB |
+| Basic + fluent Hindi | about 4.7 GB | 6.1 GB |
+
+What is switched off takes no memory. The details:
+
+Measured on one PC (Windows 11, RTX 5070 Ti 16 GB) on 29 December 2026. Yours will differ somewhat.
+
+### Always running: 30 MB of RAM at rest, 50 to 60 MB while an app uses the mic, no graphics memory
+
+Measured on 30 December 2026, as the Task Manager shows it.
+
+| Program | Does | RAM |
+|---|---|---|
+| `MultiMic.exe` | tray icon, menu | 5–14 MB |
+| `MultiMic.Engine.exe` | sound: choosing, noise, mute | 18–25 MB |
+| `MultiMic.Mic.exe` | the "MicPilot" microphone | 5–22 MB |
+
+### Only while switched on
+
+| Feature | Program | RAM | Graphics memory | When |
+|---|---|---|---|---|
+| Only my voice / Improve my voice | `MultiMic.Voice.exe` | +160 MB | – | while on; for improving only beside the translation |
+| The MicPilot window | `MultiMic.Window.exe` | +45 MB | – | while the window is open |
+| MicPilot Camera | `MultiMic.Camera.exe` | +19 MB | – | while an app shows the camera |
+| Translation to English | `llama-server.exe` + `crispasr.exe` | +4.8 GB | +7.7 GB | while on; ready after 15 to 20 s |
+| Fluent Hindi | the same two | +4.6 GB | +6.1 GB | while on |
+| Notes | `llama-server.exe` | about +3.9 GB (estimate) | not measured | a few seconds every few minutes |
+
+### Delay
+
+| | From your last word to the answer |
+|---|---|
+| Ordinary speech, no translation | the delay of the microphone, nothing noticeable added |
+| English, push-to-talk | 0.1 s for "yes" or "no", 0.3 to 0.5 s for sentences |
+| English, open mic | 0.4 to 0.7 s |
+| Fluent Hindi | 0.6 to 1 s |
+
+### On disk
+
+| Part | Needed for | Size | Optional |
+|---|---|---|---|
+| MicPilot itself | everything | 60 MB | no |
+| Programs for the models (NVIDIA) | translation, notes | 1.6 GB | yes |
+| Gemma 4 E4B (`gemma-e4b`, `gemma-mm`) | translation, fluent Hindi, notes | 4.9 GB | yes |
+| Qwen3-TTS 1.7B (`tts-1.7b`, `tts-tok`) | English in your voice | 2.2 GB | yes |
+| Chatterbox v3 (`chatterbox-v3-*`) | fluent Hindi | 1.0 GB | yes |
+
+Translation is meant for an NVIDIA card with 12 GB or more. Without the models, all the rest works.
+
+## Please tell people
+
+- The translated voice is made by AI from recordings of **your own** voice. Register no one else's, and tell
+  the people you talk to that they hear a translation. MicPilot asks you to agree to that first.
+- Meeting notes write down what others say. Tell them; in many places the law requires it.
+
+## Privacy
+
+- Your registered voice, corrections and learned names are encrypted for your Windows account.
+- Voice samples (only if you turn on "Improve my voice") are ordinary WAV files in a folder you can open and delete.
+- The log holds times and device names, never what was said.
+
+## Known limits
+
+- Translation can get the meaning wrong, above all with very fast or unclear speech.
+- Someone with a voice much like yours can be heard for up to half a second with "Only my voice".
+- "Camera off" works in apps that use MicPilot Camera. An app that uses the real camera directly still shows you.
+- MicPilot Camera is 1280x720 at 30 pictures a second.
+
+## Build
+
+Once the source code is here:
+
+Needs the .NET 10 SDK, and [usbip-win2](https://github.com/vadimgrn/usbip-win2) 0.9.8.1 for the virtual microphone.
+MicPilot always attaches it with `--receive-mode low-latency`; the default mode of that version can crash Windows.
+
+```powershell
+dotnet build MultiMic.slnx -c Release -p:Tools=false   # without the test tools
+dotnet test tests/MultiMic.Core.Tests
+```
+
+The camera is C++ and is built with [Zig](https://ziglang.org) 0.17: `sh src/MultiMic.Camera/build.sh <path to zig>`.
+The programs still carry the project's first name, MultiMic.
+
+## Licence
+
+MIT. MicPilot builds on other open-source projects, among them .NET, NAudio, RNNoise, WebRTC, sherpa-onnx, usbip-win2, llama.cpp
+and CrispASR; the full list comes with the source code.
