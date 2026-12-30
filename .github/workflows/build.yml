@@ -1,0 +1,71 @@
+# Builds MicPilot-Setup.exe from this source code and nothing else, and runs the tests.
+# A tag like v0.9.8 also makes a draft of a release with it.
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Fetch the tools and the two installers that go inside, each checked against its known hash
+        run: |
+          mkdir -p tools parts && cd tools
+          get() { curl -sfL --retry 5 -o "$1" "$2" && echo "$3 *$1" | sha256sum -c -; }
+          get zig.zip https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e
+          get inno.exe https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe 8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0
+          get ../parts/USBip-0.9.8.1-x64.exe https://github.com/vadimgrn/usbip-win2/releases/download/v.0.9.8.1/USBip-0.9.8.1-x64.exe 38cad6d4432b52d5bb9409d9ad03b72fdffc4ada4cd3a48fbeca1a2752a8518a
+          curl -sfL --retry 5 -o ../parts/windowsdesktop-runtime-10.0.16-win-x64.exe https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/windowsdesktop-runtime-10.0.16-win-x64.exe # checked by build.sh
+          7z x -bso0 zig.zip
+          ./inno.exe //VERYSILENT //SUPPRESSMSGBOXES //CURRENTUSER //PORTABLE=1 //NORESTART "//DIR=$(cygpath -w "$PWD/inno")"
+          ls inno/ISCC.exe
+      - name: Build the camera (C++)
+        run: |
+          rm -f src/MultiMic.Camera/native/*
+          sh src/MultiMic.Camera/build.sh "$PWD/tools/zig-x86_64-windows-0.17.1/zig.exe"
+      - name: Test
+        run: dotnet test tests/MultiMic.Core.Tests
+      - name: Build the setup
+        run: |
+          PARTS="$PWD/parts" ISCC="$PWD/tools/inno/ISCC.exe" OUT="$PWD/out" bash setup/build.sh
+          cd out && sha256sum MicPilot-Setup.exe | tee MicPilot-Setup.exe.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MicPilot-Setup
+          path: |
+            out/MicPilot-Setup.exe
+            out/MicPilot-Setup.exe.sha256
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: setup
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Make a draft; a person looks at it and publishes it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name MicPilot-Setup
+          sha256sum -c MicPilot-Setup.exe.sha256
+          gh release create "$TAG" MicPilot-Setup.exe MicPilot-Setup.exe.sha256 --repo "$GITHUB_REPOSITORY" --draft --title "MicPilot ${TAG#v}" --generate-notes

@@ -9,3 +9,6 @@ translation/
 translation-cuda/
 setup/output/
 TODO.md
+tools/
+parts/
+out/

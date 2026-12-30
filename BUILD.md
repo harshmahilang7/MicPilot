@@ -12,3 +12,5 @@ The camera is C++ and is built with [Zig](https://ziglang.org) 0.17: `sh src/Mul
 The programs still carry the project's first name, MultiMic.
 
 The setup is made with [Inno Setup](https://jrsoftware.org/isinfo.php) 7: `setup/build.sh`, which says what it needs.
+
+GitHub builds the setup from the source code with every change: see `.github/workflows/build.yml` and the Actions page.
