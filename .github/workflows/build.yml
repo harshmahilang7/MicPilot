@@ -30,12 +30,14 @@ jobs:
         run: |
           mkdir -p tools parts && cd tools
           get() { curl -sfL --retry 5 -o "$1" "$2" && echo "$3 *$1" | sha256sum -c -; }
-          get zig.zip https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e
+          zig() { get zig.zip "$1" b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e; }
+          # Zig asks to use its mirrors; the hash is Zig's own either way.
+          zig "https://pkg.hexops.org/zig/zig-x86_64-windows-0.17.1.zip?source=micpilot-build" || zig https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip
           get inno.exe https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe 8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0
           get ../parts/USBip-0.9.8.1-x64.exe https://github.com/vadimgrn/usbip-win2/releases/download/v.0.9.8.1/USBip-0.9.8.1-x64.exe 38cad6d4432b52d5bb9409d9ad03b72fdffc4ada4cd3a48fbeca1a2752a8518a
           curl -sfL --retry 5 -o ../parts/windowsdesktop-runtime-10.0.16-win-x64.exe https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/windowsdesktop-runtime-10.0.16-win-x64.exe # checked by build.sh
           7z x -bso0 zig.zip
-          ./inno.exe //VERYSILENT //SUPPRESSMSGBOXES //CURRENTUSER //PORTABLE=1 //NORESTART "//DIR=$(cygpath -w "$PWD/inno")"
+          ./inno.exe //VERYSILENT //SUPPRESSMSGBOXES //ALLUSERS //NORESTART "//DIR=$(cygpath -w "$PWD/inno")" "//LOG=$(cygpath -w "$PWD/inno.log")" || { tail -40 inno.log; exit 1; }
           ls inno/ISCC.exe
       - name: Build the camera (C++)
         run: |
