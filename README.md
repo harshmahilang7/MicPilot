@@ -8,7 +8,16 @@ translation in your own voice, notes, and a camera switch that does not throw yo
 
 Everything runs on your PC. No account, no cloud, no recording leaves the computer.
 
-> **Status:** in development. The installer and the source code will follow here.
+## Install
+
+**[Download MicPilot-Setup.exe](https://github.com/harshmahilang7/MicPilot/releases/download/v0.9.0/MicPilot-Setup.exe)** (127 MB, Windows 11, 64-bit)
+
+1. Run it. It is not signed yet, so Windows may say "Windows protected your PC": choose **More info**, then **Run anyway**.
+2. Tick the AI parts you want, or none. They can be downloaded later in the window under **AI models**.
+3. In Discord, Zoom, Meet or Teams choose **MicPilot** as the microphone and **MicPilot Camera** as the camera.
+
+The setup brings the driver of the microphone ([usbip-win2](https://github.com/vadimgrn/usbip-win2)) and, if it is missing, Microsoft's .NET 10.
+This is a first test version, 0.9.0. SHA-256: `f02b6f2b3931879ba50c08baa320a2e23d963c93d77e487a10003bc6826f7037`
 
 ## What it does
 
@@ -22,7 +31,7 @@ Everything runs on your PC. No account, no cloud, no recording leaves the comput
 | **Speak fluent Hindi** | Halting Hindi comes out fluent. |
 | **Learns how you speak** | Practise sentences, correct mistakes; names are picked up by themselves. |
 | **Notes** | What you say, or a whole meeting with summary and tasks, as text files. The others are told apart by their voices (Person 1, Person 2); you can put in their names. |
-| **MicPilot Camera** | The full quality of your camera. "Camera off" shows black in the meeting, "on" brings you back without joining again. Choose "MicPilot Camera" in the app for it. |
+| **MicPilot Camera** | The full quality of your camera, or the size and speed you choose. "Camera off" shows black in the meeting, "on" brings you back without joining again. Choose "MicPilot Camera" in the app for it. |
 | **Settings per app** | For example translation in Discord only. |
 
 ## How much it needs
@@ -97,5 +106,5 @@ in the window under **AI models**; a download goes on after a lost connection or
 
 ## Licence
 
-MIT. MicPilot builds on other open-source projects, among them .NET, NAudio, RNNoise, WebRTC, sherpa-onnx, usbip-win2, llama.cpp
-and CrispASR; the full list comes with the source code.
+[MIT](LICENSE). How to build it: [BUILD.md](BUILD.md). MicPilot builds on other open-source projects, among them .NET, NAudio, RNNoise, WebRTC, sherpa-onnx, usbip-win2, llama.cpp
+and CrispASR; the full list is in [THIRD-PARTY.md](THIRD-PARTY.md).

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MultiMic.App/MultiMic.App.csproj" />
+    <Project Path="src/MultiMic.Core/MultiMic.Core.csproj" />
+    <Project Path="src/MultiMic.Engine/MultiMic.Engine.csproj" />
+    <Project Path="src/MultiMic.Mic/MultiMic.Mic.csproj" />
+    <Project Path="src/MultiMic.Voice/MultiMic.Voice.csproj" />
+    <Project Path="src/MultiMic.Window/MultiMic.Window.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MultiMic.Core.Tests/MultiMic.Core.Tests.csproj" />
+  </Folder>
+</Solution>

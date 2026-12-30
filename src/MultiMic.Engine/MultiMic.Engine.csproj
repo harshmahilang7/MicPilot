@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ApplicationIcon>..\..\assets\micpilot.ico</ApplicationIcon>
+    <AssemblyTitle>MicPilot</AssemblyTitle>
+    <Product>MicPilot</Product>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Tools)' != 'true'">
+    <Compile Remove="*Test.cs;LevelWatch.cs;VoiceCompare.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="WebRtcVadSharp" Version="1.3.2" />
+    <PackageReference Include="YellowDogMan.RRNoise.NET" Version="0.1.9" />
+    <ProjectReference Include="..\MultiMic.Core\MultiMic.Core.csproj" />
+  </ItemGroup>
+</Project>

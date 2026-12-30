@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ApplicationIcon>..\..\assets\micpilot.ico</ApplicationIcon>
+    <AssemblyTitle>MicPilot</AssemblyTitle>
+    <Product>MicPilot</Product>
+    <Version>0.9.0</Version>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- A program of its own: its memory goes back to Windows when the window is closed. -->
+    <Resource Include="logo.png" />
+    <ProjectReference Include="..\MultiMic.Core\MultiMic.Core.csproj" />
+  </ItemGroup>
+</Project>
