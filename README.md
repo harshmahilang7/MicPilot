@@ -22,7 +22,7 @@ Everything runs on your PC. No account, no cloud, no recording leaves the comput
 | **Speak fluent Hindi** | Halting Hindi comes out fluent. |
 | **Learns how you speak** | Practise sentences, correct mistakes; names are picked up by themselves. |
 | **Notes** | What you say, or a whole meeting with summary and tasks, as text files. The others are told apart by their voices (Person 1, Person 2); you can put in their names. |
-| **MicPilot Camera** | "Camera off" shows black in the meeting, "on" brings you back without joining again. |
+| **MicPilot Camera** | The full quality of your camera. "Camera off" shows black in the meeting, "on" brings you back without joining again. Choose "MicPilot Camera" in the app for it. |
 | **Settings per app** | For example translation in Discord only. |
 
 ## How much it needs
@@ -74,13 +74,14 @@ Measured on 30 December 2026, as the Task Manager shows it.
 
 | Part | Needed for | Size | Optional |
 |---|---|---|---|
-| MicPilot itself | everything | 60 MB | no |
+| MicPilot itself | everything | 62 MB | no |
 | Programs for the models (NVIDIA) | translation, notes | 1.6 GB | yes |
 | Gemma 4 E4B (`gemma-e4b`, `gemma-mm`) | translation, fluent Hindi, notes | 4.9 GB | yes |
 | Qwen3-TTS 1.7B (`tts-1.7b`, `tts-tok`) | English in your voice | 2.2 GB | yes |
 | Chatterbox v3 (`chatterbox-v3-*`) | fluent Hindi | 1.0 GB | yes |
 
-Translation is meant for an NVIDIA card with 12 GB or more. Without the models, all the rest works.
+Translation is meant for an NVIDIA card with 12 GB or more. Without the models, all the rest works. Tick what you want in the setup, or download it later
+in the window under **AI models**; a download goes on after a lost connection or a restart.
 
 ## Please tell people
 
@@ -93,28 +94,6 @@ Translation is meant for an NVIDIA card with 12 GB or more. Without the models, 
 - Your registered voice, corrections and learned names are encrypted for your Windows account.
 - Voice samples (only if you turn on "Improve my voice") are ordinary WAV files in a folder you can open and delete.
 - The log holds times and device names, never what was said.
-
-## Known limits
-
-- Translation can get the meaning wrong, above all with very fast or unclear speech.
-- Someone with a voice much like yours can be heard for up to half a second with "Only my voice".
-- "Camera off" works in apps that use MicPilot Camera. An app that uses the real camera directly still shows you.
-- MicPilot Camera is 1280x720 at 30 pictures a second.
-
-## Build
-
-Once the source code is here:
-
-Needs the .NET 10 SDK, and [usbip-win2](https://github.com/vadimgrn/usbip-win2) 0.9.8.1 for the virtual microphone.
-MicPilot always attaches it with `--receive-mode low-latency`; the default mode of that version can crash Windows.
-
-```powershell
-dotnet build MultiMic.slnx -c Release -p:Tools=false   # without the test tools
-dotnet test tests/MultiMic.Core.Tests
-```
-
-The camera is C++ and is built with [Zig](https://ziglang.org) 0.17: `sh src/MultiMic.Camera/build.sh <path to zig>`.
-The programs still carry the project's first name, MultiMic.
 
 ## Licence
 
