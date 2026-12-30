@@ -104,9 +104,22 @@ in the window under **AI models**; a download goes on after a lost connection or
 
 ## Privacy
 
+This program will not transfer any information to other networked systems unless specifically requested by the user or the
+person installing or operating it. Voice, notes and recordings stay on your PC. Details: [PRIVACY.md](PRIVACY.md).
+
 - Your registered voice, corrections and learned names are encrypted for your Windows account.
 - Voice samples (only if you turn on "Improve my voice") are ordinary WAV files in a folder you can open and delete.
 - The log holds times and device names, never what was said.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+*Applied for: until it is granted, the downloads are not signed.*
+
+- Committers and reviewers: [harshmahilang7](https://github.com/harshmahilang7)
+- Approvers: [harshmahilang7](https://github.com/harshmahilang7)
+- Every setup is built from this source code by [GitHub Actions](https://github.com/harshmahilang7/MicPilot/actions), and each release is approved by hand.
+- Privacy policy: [PRIVACY.md](PRIVACY.md)
 
 ## Licence
 
