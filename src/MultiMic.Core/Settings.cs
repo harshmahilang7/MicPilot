@@ -123,6 +123,8 @@ public sealed record MicInfo(string Id, string Name, MicUse Use = MicUse.Used);
 public sealed record MicMeter(string Id, int Db);
 public enum MicTrouble
 {
+    /// <summary>Windows has muted the MicPilot microphone itself, so no app hears anything.</summary>
+    OwnMuted,
     Crackles,
     /// <summary>It hears nothing although the user speaks.</summary>
     Deaf,

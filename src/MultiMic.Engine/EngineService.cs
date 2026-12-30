@@ -13,6 +13,10 @@ public sealed class EngineService : IDisposable
     private volatile bool _watchMics, _openMics;
     private volatile string? _spoilsMusic;
     private readonly AiDownloader _ai;
+    private readonly OwnMic _ownMic = new();
+    private bool _wasOpen, _ownStarted;
+    private readonly long _startedAt = Environment.TickCount64;
+    private long _ownMutedSince;
     private volatile bool _hindiInstalled, _notesInstalled;
     private volatile MicProblem? _problem;
     private readonly Dictionary<string, long> _faultySince = [];
@@ -292,6 +296,10 @@ public sealed class EngineService : IDisposable
                 if (Environment.TickCount64 - cameraAt > 1000) (_cameraOff, cameraAt) = (_settings.CameraOff || CameraSwitch.IsOff, Environment.TickCount64);
                 bool recording = _virtualMic.Streaming || _sidetone.On || _voice.Watching || _openMics || _notes.Listening || _voice.Step is VoiceStep.Recording or VoiceStep.Checking;
                 if (recording) recordedAt = Environment.TickCount64;
+                // Unmuting, or holding the key, says "hear me now".
+                bool open = _pipeline.Open;
+                if (open && !_wasOpen && _ownStarted) ThreadPool.QueueUserWorkItem(_ => _ownMic.Unmute("the user unmuted"));
+                _wasOpen = open;
                 if (Environment.TickCount64 - recordedAt < 5000) _mics.Needed = true;
                 else if (!_virtualMic.Streaming && _mics.Needed) { _mics.Needed = false; restAt = Environment.TickCount64 + 3000; }
                 if (restAt != 0 && Environment.TickCount64 > restAt) { restAt = 0; if (!_mics.Needed) WindowsSession.GiveBackMemory(); } // apps close and reopen mics
@@ -378,10 +386,15 @@ public sealed class EngineService : IDisposable
         if (now - _mutedLookAt > 1000)
         {
             _mutedLookAt = now;
-            bool settled = !_appMuter.Holding;
+            bool settled = !_appMuter.Holding, unheard = _pipeline.Open && _ownMic.Muted == true;
+            // Left over from an earlier time: at the start it is simply opened.
+            if (unheard && !_ownStarted) { _ownMic.Unmute("at the start"); unheard = false; }
+            _ownStarted |= _virtualMic.Connected && now - _startedAt > 8000;
+            _ownMutedSince = !unheard ? 0 : _ownMutedSince == 0 ? now : _ownMutedSince;
             _mutedMic = settled ? mics.FirstOrDefault(m => !m.Paused && m.MutedInWindows) is { } silent ? MicPolicy.StableName(silent.Name) : null : null;
             _mutedSince = _mutedMic is null ? now : _mutedSince;
         }
+        if (_ownMutedSince != 0 && now - _ownMutedSince > 2500) return new MicProblem("MicPilot", MicTrouble.OwnMuted);
         if (_mutedMic is not null && now - _mutedSince > 2500) found ??= new MicProblem(_mutedMic, MicTrouble.Muted);
         return found;
     }
@@ -691,6 +704,7 @@ public sealed class EngineService : IDisposable
         _voice.Stop();
         _translate.Dispose();
         _ai.Dispose();
+        _ownMic.Dispose();
         _notes.Dispose();
         _virtualMic.Dispose();
         _input.Dispose();

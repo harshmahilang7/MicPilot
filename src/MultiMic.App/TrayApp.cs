@@ -197,10 +197,11 @@ public sealed class TrayApp : ApplicationContext
                 if (part.Installed && !earlier.Installed) Notify(6000, $"{name}: ready to use", "The AI model is downloaded.", ToastKind.Live);
                 else if (part.Problem is { } trouble && earlier.Problem is null) Notify(8000, $"{name}: download stopped", trouble);
             }
-        if (state is { Problem: null }) _toldAbout.RemoveWhere(p => p.Contains(nameof(MicTrouble.Muted))); // may happen again
+        if (state is { Problem: null }) _toldAbout.RemoveWhere(p => p.Contains(nameof(MicTrouble.Muted)) || p.Contains(nameof(MicTrouble.OwnMuted))); // may happen again
         if (state?.Problem is { } problem && _toldAbout.Add($"{problem}"))
             Notify(6000, problem.Name, problem.Kind switch
             {
+                MicTrouble.OwnMuted => $"Another app muted the MicPilot mic in Windows, so nobody hears you. Mute and unmute once{(state.ToggleHotkey is { Length: > 0 } k ? $" with {k}" : "")} to open it.",
                 MicTrouble.Deaf => "This mic does not hear you, so another one is used. Check its plug and mute button. You can turn it off in Settings.",
                 MicTrouble.Muted => "This mic is muted in Windows or by its own button. To turn it on, choose it under Microphone in this menu.",
                 _ => "This mic crackles, so another one is used. Check its cable or battery. You can turn it off in Settings.",

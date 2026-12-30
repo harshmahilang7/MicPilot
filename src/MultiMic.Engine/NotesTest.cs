@@ -108,6 +108,20 @@ public static class NotesTest
         return 0;
     }
 
+    /// <summary>Mutes the MicPilot microphone for a moment and lets it be opened again.</summary>
+    public static int OwnMute()
+    {
+        using var mic = new OwnMic();
+        Log.Write($"before: {mic.Muted}");
+        using (var all = new NAudio.CoreAudioApi.MMDeviceEnumerator())
+            foreach (var d in all.EnumerateAudioEndPoints(NAudio.CoreAudioApi.DataFlow.Capture, NAudio.CoreAudioApi.DeviceState.Active))
+                using (d) if (d.FriendlyName.Contains("(MicPilot)")) d.AudioEndpointVolume.Mute = true;
+        Log.Write($"muted by another program: {mic.Muted}");
+        mic.Unmute("test");
+        Log.Write($"after: {mic.Muted}");
+        return mic.Muted == false ? 0 : 1;
+    }
+
     private static string Letters(string s) => new([.. s.Normalize(System.Text.NormalizationForm.FormC).Where(c => char.IsLetterOrDigit(c) || c is >= '\u0900' and <= '\u0963').Where(c => c != '\u093c')]);
 
     private static float[] Read(string path)

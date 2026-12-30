@@ -1,5 +1,5 @@
 ; MicPilot-Setup.exe: the program, its microphone (driver) and, if wanted, camera and AI models. Built by build.sh.
-#define Version "0.9.0"
+#define Version "0.9.1"
 #define Runtime "windowsdesktop-runtime-10.0.16-win-x64.exe"
 #define Driver "USBip-0.9.8.1-x64.exe"
 
@@ -48,6 +48,7 @@ Name: "autostart"; Description: "Start MicPilot with Windows"
 Source: "{#Stage}\*"; DestDir: "{app}"; Excludes: "*.pdb,*.lib,*.exp,\runtimes\linux-*,\runtimes\win-x86"; Components: main; Flags: ignoreversion recursesubdirs
 Source: "..\LICENSE"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "..\THIRD-PARTY.md"; DestDir: "{app}"; Components: main; Flags: ignoreversion
+Source: "devices.ps1"; DestDir: "{app}"; Components: main; Flags: ignoreversion
 Source: "licences\*"; DestDir: "{app}\licences"; Components: main; Flags: ignoreversion
 #ifndef Try
 Source: "{#Parts}\{#Runtime}"; DestDir: "{tmp}"; Flags: deleteafterinstall nocompression; Check: NeedsRuntime
@@ -65,6 +66,7 @@ Root: HKLM; Subkey: "Software\MicPilot"; ValueType: dword; ValueName: "Driver"; 
 [Run]
 Filename: "{tmp}\{#Runtime}"; Parameters: "/install /quiet /norestart"; StatusMsg: "Installing .NET (Microsoft)..."; Check: NeedsRuntime
 Filename: "{tmp}\{#Driver}"; Parameters: "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"; StatusMsg: "Installing the driver of the MicPilot microphone..."; Check: NeedsDriver
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\devices.ps1"""; StatusMsg: "Clearing old microphone entries..."; Flags: runhidden
 Filename: "{app}\MultiMic.Camera.exe"; Parameters: "--install"; StatusMsg: "Adding MicPilot Camera..."; Components: camera; Flags: runhidden
 Filename: "{sys}\reg.exe"; Parameters: "add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v MultiMic /d ""\""{app}\MultiMic.exe\"""" /f"; Tasks: autostart; Flags: runhidden runasoriginaluser
 Filename: "{sys}\reg.exe"; Parameters: "delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v MultiMic /f"; Tasks: not autostart; Flags: runhidden runasoriginaluser
@@ -74,6 +76,7 @@ Filename: "{app}\MultiMic.exe"; Parameters: "--open-settings"; Description: "Sta
 
 [UninstallRun]
 Filename: "{app}\MultiMic.exe"; Parameters: "--quit"; RunOnceId: "Quit"; Flags: runhidden
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\devices.ps1"" -All"; RunOnceId: "Devices"; Flags: runhidden
 Filename: "{app}\MultiMic.Camera.exe"; Parameters: "--uninstall"; RunOnceId: "Camera"; Flags: runhidden
 Filename: "{sys}\schtasks.exe"; Parameters: "/delete /tn ""\MultiMic\Camera off"" /f"; RunOnceId: "TaskOff"; Flags: runhidden
 Filename: "{sys}\schtasks.exe"; Parameters: "/delete /tn ""\MultiMic\Camera on"" /f"; RunOnceId: "TaskOn"; Flags: runhidden

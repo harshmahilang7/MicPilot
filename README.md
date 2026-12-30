@@ -10,14 +10,14 @@ Everything runs on your PC. No account, no cloud, no recording leaves the comput
 
 ## Install
 
-**[Download MicPilot-Setup.exe](https://github.com/harshmahilang7/MicPilot/releases/download/v0.9.0/MicPilot-Setup.exe)** (127 MB, Windows 11, 64-bit)
+**[Download MicPilot-Setup.exe](https://github.com/harshmahilang7/MicPilot/releases/download/v0.9.1/MicPilot-Setup.exe)** (127 MB, Windows 11, 64-bit)
 
 1. Run it. It is not signed yet, so Windows may say "Windows protected your PC": choose **More info**, then **Run anyway**.
 2. Tick the AI parts you want, or none. They can be downloaded later in the window under **AI models**.
 3. In Discord, Zoom, Meet or Teams choose **MicPilot** as the microphone and **MicPilot Camera** as the camera.
 
 The setup brings the driver of the microphone ([usbip-win2](https://github.com/vadimgrn/usbip-win2)) and, if it is missing, Microsoft's .NET 10.
-This is a first test version, 0.9.0. SHA-256: `f02b6f2b3931879ba50c08baa320a2e23d963c93d77e487a10003bc6826f7037`
+This is a first test version, 0.9.1. SHA-256: `1f051aba398d2377a5cfc3f9cb36bed29c63be86cdcc1b9f059c7ce8d67d1463`
 
 ## What it does
 

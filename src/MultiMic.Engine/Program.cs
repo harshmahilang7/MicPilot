@@ -33,6 +33,7 @@ if (args is ["--test-voice-file", var recordingPath])
 }
 if (args is ["--test-listening", var listenTools, var listenClips]) return NotesTest.Listen(listenTools, listenClips);
 if (args is ["--test-parts", var partFolder, var partName]) return NotesTest.Parts(partFolder, partName);
+if (args is ["--test-own-mute"]) return NotesTest.OwnMute();
 if (args is ["--test-meeting", var meetTools, var meetOut, var meetClips, .. var meetWho]) return NotesTest.Meeting(meetTools, meetOut, meetClips, meetWho);
 if (args is ["--test-notes", var noteModels, var noteFolder, .. var said]) return TranslateTest.Notes(noteModels, noteFolder, said);
 if (args is ["--test-translate", var toolFolder, var speaker, var saveAs, .. var sentences]) return TranslateTest.Run(toolFolder, speaker, saveAs, sentences);
