@@ -1,3 +1,4 @@
+using MultiMic.Core;
 namespace MultiMic.App;
 
 internal static class Program
@@ -6,6 +7,7 @@ internal static class Program
     private static void Main(string[] args)
     {
         if (args.Contains("--quit")) { Quit(args.Contains("--keep-mic")); return; }
+        if (SmallMemory.StartAgain(args)) return;
         using var single = new Mutex(true, @"Local\MultiMic.App", out bool first);
         if (!first) return;
 
@@ -14,10 +16,18 @@ internal static class Program
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.SetColorMode(SystemColorMode.System);
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-        Application.ThreadException += (_, _) => { }; // the tray must survive; audio is in another process
+        Application.ThreadException += (_, e) => Note(e.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Note(e.ExceptionObject); // the tray must survive; audio is in another process
         int at = Array.IndexOf(args, "--settings");
         Application.Run(new TrayApp(at >= 0 && at + 1 < args.Length ? args[at + 1] : null, args.Contains("--muted"), args.Contains("--open-settings"),
             Array.IndexOf(args, "--get") is >= 0 and var g && g + 1 < args.Length ? args[g + 1].Split(',', StringSplitOptions.RemoveEmptyEntries) : null));
+    }
+
+    /// <summary>Why something failed, in the engine's log.</summary>
+    private static void Note(object what)
+    {
+        try { File.AppendAllText(Path.Combine(Path.GetDirectoryName(Settings.DefaultPath)!, "log.txt"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}  The tray icon failed: {what}{Environment.NewLine}"); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     /// <summary>For the setup: ends every part, wherever it was started from. The engine ends by itself, so that no microphone stays muted.</summary>

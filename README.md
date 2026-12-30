@@ -10,14 +10,14 @@ Everything runs on your PC. No account, no cloud, no recording leaves the comput
 
 ## Install
 
-**[Download MicPilot-Setup.exe](https://github.com/harshmahilang7/MicPilot/releases/download/v0.9.5/MicPilot-Setup.exe)** (127 MB, Windows 11, 64-bit)
+**[Download MicPilot-Setup.exe](https://github.com/harshmahilang7/MicPilot/releases/download/v0.9.7/MicPilot-Setup.exe)** (127 MB, Windows 11, 64-bit)
 
 1. Run it. It is not signed yet, so Windows may say "Windows protected your PC": choose **More info**, then **Run anyway**.
 2. Tick the AI parts you want, or none. They can be downloaded later in the window under **AI models**.
 3. In Discord, Zoom, Meet or Teams choose **MicPilot** as the microphone and **MicPilot Camera** as the camera.
 
 The setup brings the driver of the microphone ([usbip-win2](https://github.com/vadimgrn/usbip-win2)) and, if it is missing, Microsoft's .NET 10.
-This is a first test version, 0.9.5. SHA-256: `4e6764eeedf37623aba0e4b2ee4c398f9d3a111d7280731b04b5396b6424bb54`
+This is a first test version, 0.9.7. SHA-256: `bb7a9b354c9dc29401acbbe5cc7752e37e437ada50d3988836d37ae7346806b2`
 
 ## What it does
 
@@ -31,8 +31,9 @@ This is a first test version, 0.9.5. SHA-256: `4e6764eeedf37623aba0e4b2ee4c398f9
 | **Speak Hindi, be heard in English** | Your own voice, translated on this PC. "Confident" also removes hesitation, in English too. |
 | **Speak fluent Hindi** | Halting Hindi comes out fluent. |
 | **Learns how you speak** | Practise sentences, correct mistakes; names are picked up by themselves. |
-| **Notes** | What you say, or a whole meeting with summary and tasks, as text files. The others are told apart by their voices (Person 1, Person 2); you can put in their names. |
+| **Notes** | What you say, or a whole meeting with summary and tasks, as text files. The others are told apart by their voices (Person 1, Person 2); you can put in their names, rename and delete notes. |
 | **MicPilot Camera** | The full quality of your camera, or the size and speed you choose. "Camera off" shows black in the meeting, "on" brings you back without joining again. Choose "MicPilot Camera" in the app for it. |
+| **Keeps running** | If a part ever fails it starts again within seconds, and your microphone stays connected, also during updates. |
 | **Settings per app** | For example translation in Discord only. |
 
 ## How much it needs
@@ -40,9 +41,9 @@ This is a first test version, 0.9.5. SHA-256: `4e6764eeedf37623aba0e4b2ee4c398f9
 | What is on | RAM | Graphics memory |
 |---|---|---|
 | **Basic:** best mic, mute, noise cancellation, no app uses the mic | **30 MB** | – |
-| **Basic,** during a call | **50 to 60 MB** | – |
-| Basic + only my voice | about 220 MB | – |
-| Basic + MicPilot Camera | about 80 MB | – |
+| **Basic,** during a call | **45 to 55 MB** | – |
+| Basic + only my voice | about 210 MB | – |
+| Basic + MicPilot Camera | about 70 MB, more for 4K | – |
 | Basic + translation to English | about 4.9 GB | 7.7 GB |
 | Basic + fluent Hindi | about 4.7 GB | 6.1 GB |
 
@@ -50,14 +51,14 @@ What is switched off takes no memory. The details:
 
 Measured on one PC (Windows 11, RTX 5070 Ti 16 GB) on 29 December 2026. Yours will differ somewhat.
 
-### Always running: 30 MB of RAM at rest, 50 to 60 MB while an app uses the mic, no graphics memory
+### Always running: 30 MB of RAM at rest, 45 to 55 MB while an app uses the mic, no graphics memory
 
-Measured on 30 December 2026, as the Task Manager shows it.
+Measured on 31 December 2026, as the Task Manager shows it.
 
 | Program | Does | RAM |
 |---|---|---|
-| `MultiMic.exe` | tray icon, menu | 5–14 MB |
-| `MultiMic.Engine.exe` | sound: choosing, noise, mute | 18–25 MB |
+| `MultiMic.exe` | tray icon, menu | 2–9 MB |
+| `MultiMic.Engine.exe` | sound: choosing, noise, echo, mute | 15–25 MB |
 | `MultiMic.Mic.exe` | the "MicPilot" microphone | 5–22 MB |
 
 ### Only while switched on
@@ -65,7 +66,7 @@ Measured on 30 December 2026, as the Task Manager shows it.
 | Feature | Program | RAM | Graphics memory | When |
 |---|---|---|---|---|
 | Only my voice / Improve my voice | `MultiMic.Voice.exe` | +160 MB | – | while on; for improving only beside the translation |
-| The MicPilot window | `MultiMic.Window.exe` | +45 MB | – | while the window is open |
+| The MicPilot window | `MultiMic.Window.exe` | +32 MB | – | while the window is open |
 | MicPilot Camera | `MultiMic.Camera.exe` | +19 MB | – | while an app shows the camera |
 | Translation to English | `llama-server.exe` + `crispasr.exe` | +4.8 GB | +7.7 GB | while on; ready after 15 to 20 s |
 | Fluent Hindi | the same two | +4.6 GB | +6.1 GB | while on |

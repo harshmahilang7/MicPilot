@@ -83,11 +83,11 @@ public sealed class EngineClient(string? settingsPath, bool startMuted) : IDispo
             {
                 CreateNoWindow = true,
                 UseShellExecute = false,
-                ArgumentList = { "--service" },
+                ArgumentList = { "--service", "--tray", Environment.ProcessId.ToString() },
             };
             if (settingsPath is not null) { info.ArgumentList.Add("--settings"); info.ArgumentList.Add(settingsPath); }
             if (_wasMuted) info.ArgumentList.Add("--muted");
-            Process.Start(info)?.Dispose();
+            Process.Start(SmallMemory.Use(info))?.Dispose();
         }
         catch (Exception) { /* shown as the error icon; tried again shortly */ }
     }

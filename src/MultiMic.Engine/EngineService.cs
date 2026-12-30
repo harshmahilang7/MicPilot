@@ -50,11 +50,12 @@ public sealed class EngineService : IDisposable
     private readonly AppMuter _appMuter;
     private readonly ManualResetEventSlim _quit = new();
 
-    public static int Run(string settingsPath, bool startMuted)
+    public static int Run(string settingsPath, bool startMuted, int? tray = null)
     {
         using var single = new Mutex(true, @"Local\MultiMic.Engine", out bool first);
         if (!first) return 2; // another engine is already serving
         using var service = new EngineService(settingsPath, startMuted);
+        if (tray is { } id) TrayGuard.Watch(id, service._quit.WaitHandle);
         service._quit.Wait();
         return 0;
     }

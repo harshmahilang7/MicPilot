@@ -1,5 +1,5 @@
 ; MicPilot-Setup.exe: the program, its microphone (driver) and, if wanted, camera and AI models. Built by build.sh.
-#define Version "0.9.5"
+#define Version "0.9.7"
 #define Runtime "windowsdesktop-runtime-10.0.16-win-x64.exe"
 #define Driver "USBip-0.9.8.1-x64.exe"
 

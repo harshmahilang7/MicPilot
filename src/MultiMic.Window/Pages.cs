@@ -280,7 +280,7 @@ public partial class MainWindow
         string shown = "";
         _sync.Add(s =>
         {
-            FileInfo[] files = Directory.Exists(s.NotesFolder) ? [.. new DirectoryInfo(s.NotesFolder).EnumerateFiles("*.md").OrderByDescending(f => f.LastWriteTime).Take(8)] : [];
+            FileInfo[] files = Directory.Exists(s.NotesFolder) ? [.. new DirectoryInfo(s.NotesFolder).EnumerateFiles("*.md").OrderByDescending(f => f.LastWriteTime).Take(30)] : [];
             bool writing = s.MeetingNotes || s.NotesBusy;
             string now = writing + string.Join("|", files.Select(f => f.Name + f.Length));
             if (now == shown && list.Children.Count > 0) return;
@@ -332,14 +332,20 @@ public partial class MainWindow
     }
 
     /// <summary>The notes of a day keep their name, since the day's next words are added to that file; so does everything while a meeting is being written.</summary>
-    private static UIElement Note(FileInfo file, bool writing)
+    private UIElement Note(FileInfo file, bool writing)
     {
         string name = Path.GetFileNameWithoutExtension(file.Name), about = file.LastWriteTime.ToString("d MMMM, HH:mm");
         Button open = Button("Open", () => Start(file.FullName));
-        if (writing || DateTime.TryParseExact(name, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out _)) return Row(name, about, open);
+        if (writing) return Row(name, about, open);
+        Grid row = null!;
+        Button delete = Button("Delete", () => Question("Delete this note?", $"\"{name}\" goes to the Recycle Bin. Until that is emptied you can bring it back from there.", "Delete", () =>
+        {
+            if (!RecycleBin.Move(file.FullName)) row.About().Text = "Not deleted: the file is open in another app."; // else the list notices by itself
+        })).With(b => b.Margin = default);
+        if (DateTime.TryParseExact(name, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out _)) return row = Row(name, about, Line(open, delete));
         var box = new StackPanel();
         Button rename = Button("Rename", () => { });
-        Grid row = Row(name, about, Line(rename, open.With(b => b.Margin = default)));
+        row = Row(name, about, Line(rename, open, delete));
         box.Children.Add(row);
         rename.Click += (_, _) =>
         {

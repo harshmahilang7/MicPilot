@@ -261,7 +261,7 @@ public sealed class TrayApp : ApplicationContext
     /// <summary>The window is a program of its own, so that its memory is free again once it is closed.</summary>
     private static void OpenWindow(string page = "home")
     {
-        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "MultiMic.Window.exe"), page) { UseShellExecute = false })?.Dispose(); }
+        try { System.Diagnostics.Process.Start(SmallMemory.Use(new System.Diagnostics.ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "MultiMic.Window.exe"), page)))?.Dispose(); }
         catch (System.ComponentModel.Win32Exception) { /* missing file */ }
     }
 

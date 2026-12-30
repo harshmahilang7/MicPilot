@@ -7,8 +7,9 @@ using MultiMic.Engine;
 if (args.Contains("--service"))
 {
     WindowsSession.NoErrorBoxes();
-    int at = Array.IndexOf(args, "--settings");
-    return EngineService.Run(at >= 0 && at + 1 < args.Length ? args[at + 1] : Settings.DefaultPath, args.Contains("--muted"));
+    int at = Array.IndexOf(args, "--settings"), tray = Array.IndexOf(args, "--tray");
+    AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write($"The engine failed: {e.ExceptionObject}");
+    return EngineService.Run(at >= 0 && at + 1 < args.Length ? args[at + 1] : Settings.DefaultPath, args.Contains("--muted"), tray >= 0 && tray + 1 < args.Length && int.TryParse(args[tray + 1], out int id) ? id : null);
 }
 
 #if TOOLS
